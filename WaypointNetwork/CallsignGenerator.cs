@@ -24,7 +24,7 @@ namespace DGL.Utility
       private static readonly List<char> RareConsonants = new List<char>() { 'K', 'Q', 'V', 'X', 'Y', 'Z' };
       private int MinLetters = 3;
       private int MaxLetters = 6;
-      private Random _random = new Random();
+      private Random _random;
       private int _frequency;
 
       #region Properties
@@ -93,20 +93,24 @@ namespace DGL.Utility
       /// <summary>
       /// Constructor.
       /// </summary>
-      public CallsignGenerator() { }
+      public CallsignGenerator(int seed = 1111)
+      {
+         _random = new Random(seed);
+      }
 
       /// <summary>
       /// Constructor.
       /// </summary>
       /// <param name="minLetters">Minimum letters a callsign should have</param>
       /// <param name="maxLetters">Maximum letters a callsign should have</param>
-      public CallsignGenerator(int minLetters, int maxLetters)
+      public CallsignGenerator(int minLetters, int maxLetters, int seed = 1111)
       {
          if (minLetters > maxLetters)
             throw new ArgumentOutOfRangeException("Minimum letters should be less than maximum letters");
          else if (minLetters <= 0 || maxLetters <= 0)
             throw new ArgumentOutOfRangeException("Values should be greater than zero");
 
+         _random = new Random(seed);
          MinLetters = minLetters;
          MaxLetters = maxLetters;
       }
@@ -231,11 +235,11 @@ namespace DGL.Utility
       }
 
       /// <summary>
-      /// Generates and stores a set of non-unique callsigns.
+      /// Generates and stores a set of non-unique callsigns. The names can be duplicated on accident multiple times at random.
       /// </summary>
       /// <param name="number">The number of words to generate.</param>
       /// <returns>The new set of generated callsigns</returns>
-      public string[] AddRandom(int number)
+      public string[] GenerateRandomCallsigns(int number)
       {
          if (number <= 0)
             throw new ArgumentOutOfRangeException("Number must be greater than zero");
@@ -247,11 +251,11 @@ namespace DGL.Utility
       }
 
       /// <summary>
-      /// Generates and stores a set of unique random callsigns.
+      /// Generates and stores a set of unique random callsigns. The names are guaranteed to be unique in this one list.
       /// </summary>
       /// <param name="number">The number of words to generate.</param>
       /// <returns>The new set of generated callsigns</returns>
-      public string[] AddUnique(int number)
+      public string[] GenerateUniqueCallsigns(int number)
       {
          if (number <= 0)
             throw new ArgumentOutOfRangeException("Number must be greater than zero");

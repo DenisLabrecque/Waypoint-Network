@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
-using System.Text;
 using DGL.Utility;
 
 namespace WaypointNetwork
@@ -11,8 +11,8 @@ namespace WaypointNetwork
       static void Main(string[] args)
       {
          CallsignGenerator generator = new CallsignGenerator(1, 1);
-         generator.AddRandom(10);
-         generator.AddUnique(10);
+         generator.GenerateRandomCallsigns(10);
+         generator.GenerateUniqueCallsigns(10);
          Console.WriteLine("Random: " + string.Join(", ", generator.RandomNamesSorted));
          Console.WriteLine("Unique: " + string.Join(", ", generator.UniqueNames));
 
@@ -51,8 +51,21 @@ namespace WaypointNetwork
 
          CallsignGenerator generator2 = new CallsignGenerator(3, 5);
 
+
+         // Using a seed, always come up with the same random generation in the same order!
+         CallsignGenerator g1 = new CallsignGenerator(2323);
+         CallsignGenerator g2 = new CallsignGenerator(2323);
+         g1.GenerateUniqueCallsigns(100);
+         g2.GenerateUniqueCallsigns(100);
+         var namesG1 = g1.UniqueNames.ToArray();
+         var namesG2 = g2.UniqueNames.ToArray();
+         for (int i = 0; i < 100; i++)
+         {
+            Debug.Assert(namesG1[i] == namesG2[i]);
+         }
+
          // 3 letters: 1900
-         generator2.AddUnique(700);
+         generator2.GenerateUniqueCallsigns(700);
          var collisionCount = 0;
          var counter = 1;
          foreach (var name in generator2.UniqueNamesSorted)
