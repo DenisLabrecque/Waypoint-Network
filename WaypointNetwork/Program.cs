@@ -49,13 +49,13 @@ namespace WaypointNetwork
          foreach (var name in names)
             Console.WriteLine(name);
 
-         CallsignGenerator generator2 = new CallsignGenerator(3, 3);
+         CallsignGenerator generator2 = new CallsignGenerator(3, 5);
 
          // 3 letters: 1900
-         generator2.AddUnique(2000);
+         generator2.AddUnique(700);
          var collisionCount = 0;
          var counter = 1;
-         foreach (var name in generator2.RandomNamesSorted)
+         foreach (var name in generator2.UniqueNamesSorted)
          {
             if (generator2.UniqueNames.Count(n => n == name) >= 2)
             {
