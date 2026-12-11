@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 using System.Text;
 
 namespace DGL.Utility
@@ -35,8 +37,10 @@ namespace DGL.Utility
       /// <summary>
       /// Get the list of all random callsigns generated so far, in sorted order.
       /// </summary>
-      public List<string> NamesSorted {
-         get {
+      public List<string> RandomNamesSorted
+      {
+         get
+         {
             List<string> alphabetic = new List<string>(RandomNames);
             alphabetic.Sort();
             return alphabetic;
@@ -47,6 +51,19 @@ namespace DGL.Utility
       /// Get the list of unique names generated so far, in the order generated.
       /// </summary>
       public HashSet<string> UniqueNames { get; private set; } = new HashSet<string>();
+
+      /// <summary>
+      /// Get the list of all unique callsigns generated so far, in sorted order.
+      /// </summary>
+      public List<string> UniqueNamesSorted
+      {
+         get
+         {
+            List<string> alphabetic = new List<string>(UniqueNames);
+            alphabetic.Sort();
+            return alphabetic;
+         }
+      }
 
       /// <summary>
       /// Returns the next consonant, with a 3/6 chance of being a frequent consonant,
@@ -101,15 +118,13 @@ namespace DGL.Utility
       /// </summary>
       /// <param name="firstLetter">Optional letter the callsign should start with.</param>
       /// <returns>The generated callsign.</returns>
-      public string NextUnique(char? firstLetter = null) {
+      public string NextUnique(char? firstLetter = null)
+      {
          string callsign = NextRandom(firstLetter);
          while(UniqueNames.Contains(callsign))
          { // TODO add a counter that expires with enough iterations and throws an exception instead of looping
-            Console.Write(callsign + " is not unique. Generating... ");
-            callsign = NextRandom();
-            Console.WriteLine(callsign);
+            callsign = NextRandom(firstLetter);
          }
-         UniqueNames.Add(callsign);
          return callsign;
       }
 
@@ -121,7 +136,7 @@ namespace DGL.Utility
       public string AddNextUnique(char? firstLetter = null)
       {
          string callsign = NextUnique(firstLetter);
-         RandomNames.Add(callsign);
+         Debug.Assert(UniqueNames.Contains(callsign) is false);
          UniqueNames.Add(callsign);
          return callsign;
       }
@@ -212,7 +227,6 @@ namespace DGL.Utility
       {
          string callsign = NextRandom(firstLetter);
          RandomNames.Add(callsign);
-         UniqueNames.Add(callsign);
          return callsign;
       }
 
@@ -255,7 +269,7 @@ namespace DGL.Utility
       public override string ToString()
       {
          StringBuilder builder = new StringBuilder();
-         builder.AppendJoin(", ", NamesSorted);
+         builder.AppendJoin(", ", RandomNamesSorted);
          return builder.ToString();
       }
    }
