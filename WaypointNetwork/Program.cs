@@ -13,7 +13,7 @@ namespace WaypointNetwork
          CallsignGenerator generator = new CallsignGenerator(1, 1);
          generator.GenerateRandomCallsigns(10);
          generator.GenerateUniqueCallsigns(10);
-         Console.WriteLine("Random: " + string.Join(", ", generator.RandomNamesSorted));
+         Console.WriteLine("Random: " + string.Join(", ", generator.RandomNames));
          Console.WriteLine("Unique: " + string.Join(", ", generator.UniqueNames));
 
          Waypoint a = new Waypoint('A');
@@ -51,7 +51,6 @@ namespace WaypointNetwork
 
          CallsignGenerator generator2 = new CallsignGenerator(3, 5);
 
-
          // Using a seed, always come up with the same random generation in the same order!
          CallsignGenerator g1 = new CallsignGenerator(2323);
          CallsignGenerator g2 = new CallsignGenerator(2323);
@@ -80,6 +79,36 @@ namespace WaypointNetwork
             counter++;
          }
          Console.WriteLine($"Collisions: {collisionCount / 2}");
+
+         // Create a network with random nodes that are disconnected and go to nowhere, just a distraction. Ensure that the
+         // pathfinder can appropriately connect through the ladder to the actual last connection.
+         Waypoint a1 = new Waypoint("A1");
+         Waypoint aa = new Waypoint("AA");
+         Waypoint b1 = new Waypoint("B1");
+         Waypoint bb = new Waypoint("BB");
+         Waypoint cc = new Waypoint("CC");
+         Waypoint c1 = new Waypoint("C1");
+         Waypoint d1 = new Waypoint("D1");
+         list = new List<(Waypoint, Waypoint, float)>()
+         {
+            (a1, aa, 30.0f),
+            (a1, b1, 20),
+            (b1, bb, 20f),
+            (b1, c1, 20f),
+            (c1, cc, 2),
+            (c1, d1, 20)
+         };
+         network = new Network(list);
+         Console.WriteLine(network.ToString());
+         // Expected output: a1 => b1 => c1 => d1
+
+         Console.WriteLine();
+         Console.WriteLine("Find the shortest connections from " + a1 + " to " + d1 + ":");
+         connections = network.ShortestConnections(a1, d1);
+         foreach (Connection connection in connections)
+         {
+            Console.WriteLine("  Connection: " + connection.ToString());
+         }
       }
    }
 }
