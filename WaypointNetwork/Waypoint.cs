@@ -48,13 +48,20 @@ namespace WaypointNetwork
          }
       }
 
+      public Waypoint(CallsignGenerator generator)
+      {
+         _generator = generator;
+         ConstructorHelper();
+         _callsign = _generator.AddNextUnique();
+      }
+
       /// <summary>
       /// Construct a waypoint with a random callsign.
       /// </summary>
       public Waypoint()
       {
          ConstructorHelper();
-         _callsign = _generator.NextUnique();
+         _callsign = _generator.AddNextUnique();
       }
 
       /// <summary>
@@ -70,7 +77,7 @@ namespace WaypointNetwork
       public Waypoint(char callsignFirstLetter)
       {
          ConstructorHelper();
-         _callsign = _generator.NextRandom(callsignFirstLetter);
+         _callsign = _generator.AddNextUnique(callsignFirstLetter);
       }
 
       /// <summary>
@@ -79,9 +86,7 @@ namespace WaypointNetwork
       private void ConstructorHelper()
       {
          if (_generator == null)
-         {
             _generator = new CallsignGenerator();
-         }
          _neighbours = new Dictionary<Waypoint, float>();
       }
 
