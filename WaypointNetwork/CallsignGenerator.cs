@@ -7,8 +7,8 @@ using System.Text;
 namespace DGL.Utility
 {
    /// <summary>
-   /// Creates random callsigns similar to those used for aviation navigation charts. Every callsign will be created
-   /// with a [consonant][vowel][consonant]+ or [vowel][consonant][vowel]+ pattern, and letters are chosen randomly, with this logic:
+   /// Creates random callsigns similar to those used for aviation navigation charts. Every callsign will be created with a
+   /// [consonant][vowel][consonant]+ or [vowel][consonant][vowel]+ pattern, and letters are chosen randomly, with this logic:
    /// 1. Frequent consonants are twice more likely to appear the normal consonants, and three times more than rare consonants.
    /// 2. Words never start with "X".
    /// 3. Words never end with "J" or "Q".
@@ -22,8 +22,8 @@ namespace DGL.Utility
       private static readonly List<char> FrequentConsonants = new List<char>() { 'B', 'C', 'L', 'M', 'N', 'P', 'R', 'S', 'T' };
       private static readonly List<char> NormalConsonants = new List<char>() { 'D', 'F', 'G', 'H', 'J' };
       private static readonly List<char> RareConsonants = new List<char>() { 'K', 'Q', 'V', 'X', 'Y', 'Z' };
-      private int MinLetters = 3;
-      private int MaxLetters = 6;
+      private int _minLetters = 3;
+      private int _maxLetters = 6;
       private Random _random;
       private int _frequency;
 
@@ -70,7 +70,8 @@ namespace DGL.Utility
       /// 2/6 chance of being a normal consonant, and a 1/6 chance of being a rare consonant.
       /// </summary>
       private char RandomConsonant {
-         get {
+         get
+         {
             _frequency = _random.Next(1, 7);
             if(1 <= _frequency && _frequency <= 3) // 1, 2, 3
                return FrequentConsonants[_random.Next(0, FrequentConsonants.Count)];
@@ -117,8 +118,8 @@ namespace DGL.Utility
             _random = new Random();
          else
             _random = new Random((int)seed);
-         MinLetters = minLetters;
-         MaxLetters = maxLetters;
+         _minLetters = minLetters;
+         _maxLetters = maxLetters;
       }
 
       #endregion
@@ -158,7 +159,7 @@ namespace DGL.Utility
       /// <returns>The generated callsign.</returns>
       public string NextRandom(char? firstLetter = null)
       {
-         int characters = _random.Next(MinLetters, MaxLetters + 1);
+         int characters = _random.Next(_minLetters, _maxLetters + 1);
 
          // Short-circuit logic for length of 1, which is just a random letter.
          if (characters == 1)
@@ -288,7 +289,8 @@ namespace DGL.Utility
       /// <summary>
       /// Lists all the names stored by this generator.
       /// </summary>
-      /// <returns></returns>
+      /// <returns>An alphabetically sorted, comma-separated list of random names generated, then unique names
+      /// generated so far.</returns>
       public override string ToString()
       {
          StringBuilder builder = new StringBuilder();

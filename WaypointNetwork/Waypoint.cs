@@ -37,31 +37,29 @@ namespace WaypointNetwork
       /// <summary>
       /// Returns a list of all the waypoints connected to this waypoint.
       /// </summary>
-      public string ConnectionsDebug {
-         get {
+      public string ConnectionsDebug
+      {
+         get
+         {
             StringBuilder builder = new StringBuilder();
             foreach (var neighbour in _neighbours)
             {
-               builder.Append("\n  " + _callsign + " - " + neighbour.Value + " - " + neighbour.Key);
+               builder.Append("\n  " + _callsign + " <= " + neighbour.Value + " => " + neighbour.Key);
             }
             return builder.ToString();
          }
       }
 
-      public Waypoint(CallsignGenerator generator)
+      public Waypoint(CallsignGenerator generator = null, char? firstLetter = null)
       {
-         _generator = generator;
+         if (generator != null)
+            _generator = generator;
          ConstructorHelper();
-         _callsign = _generator.AddNextUnique();
-      }
-
-      /// <summary>
-      /// Construct a waypoint with a random callsign.
-      /// </summary>
-      public Waypoint()
-      {
-         ConstructorHelper();
-         _callsign = _generator.AddNextUnique();
+         
+         if (firstLetter != null)
+            _callsign = _generator.AddNextUnique((char)firstLetter);
+         else
+            _callsign = _generator.AddNextUnique();
       }
 
       /// <summary>
@@ -72,12 +70,6 @@ namespace WaypointNetwork
       {
          ConstructorHelper();
          _callsign = callsign;
-      }
-
-      public Waypoint(char callsignFirstLetter)
-      {
-         ConstructorHelper();
-         _callsign = _generator.AddNextUnique(callsignFirstLetter);
       }
 
       /// <summary>

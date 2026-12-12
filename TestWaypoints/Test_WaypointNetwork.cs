@@ -42,5 +42,29 @@ namespace Tests
 
          Assert.That(collisions, Is.EqualTo(0));
       }
+
+      [Test]
+      public void NetworkShortestPath_FindsBasicABCPath()
+      {
+         CallsignGenerator generator = new CallsignGenerator(1111);
+         Waypoint a = new Waypoint(generator, 'A');
+         Waypoint b = new Waypoint(generator, 'B');
+         Waypoint c = new Waypoint(generator, 'C');
+
+         List<(Waypoint, Waypoint, float)> connections = new List<(Waypoint, Waypoint, float)>()
+         {
+            (a, b, 1),
+            (b, c, 1)
+         };
+         Network network = new Network(connections);
+         var shortestWaypoints = network.ShortestWaypoints(a, c);
+         var shortestConnections = network.ShortestConnections(a, c);
+
+         Assert.That(shortestWaypoints.Count, Is.EqualTo(3));
+         Assert.That(shortestConnections.Count, Is.EqualTo(2));
+         Assert.That(shortestWaypoints[0], Is.EqualTo(a));
+         Assert.That(shortestWaypoints[1], Is.EqualTo(b));
+         Assert.That(shortestWaypoints[2], Is.EqualTo(c));
+      }
    }
 }

@@ -8,7 +8,7 @@ namespace WaypointNetwork
    /// <summary>
    /// An all-knowing network of waypoints.
    /// </summary>
-   class Network
+   public class Network
    {
       HashSet<Waypoint> _waypoints = new HashSet<Waypoint>();
 
@@ -46,8 +46,7 @@ namespace WaypointNetwork
       }
 
       /// <summary>
-      /// At each network node, find the direction one should come from that would point
-      /// towards the objective.
+      /// At each network node, find the direction one should come from that would point towards the objective.
       /// </summary>
       /// <param name="start">Waypoint to start at.</param>
       /// <returns>A dictionary of waypoints that indicates a direction for each waypoint.</returns>

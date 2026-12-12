@@ -16,13 +16,13 @@ namespace WaypointNetwork
          Console.WriteLine("Random: " + string.Join(", ", generator.RandomNames));
          Console.WriteLine("Unique: " + string.Join(", ", generator.UniqueNames));
 
-         Waypoint a = new Waypoint('A');
-         Waypoint b = new Waypoint('B');
-         Waypoint c = new Waypoint('C');
-         Waypoint d = new Waypoint('D');
-         Waypoint e = new Waypoint('E');
-         Waypoint f = new Waypoint('F');
-         Waypoint g = new Waypoint('G');
+         Waypoint a = new Waypoint(generator, 'A');
+         Waypoint b = new Waypoint(generator, 'B');
+         Waypoint c = new Waypoint(generator, 'C');
+         Waypoint d = new Waypoint(generator, 'D');
+         Waypoint e = new Waypoint(generator, 'E');
+         Waypoint f = new Waypoint(generator, 'F');
+         Waypoint g = new Waypoint(generator, 'G');
 
 
          List<(Waypoint, Waypoint, float)> list = new List<(Waypoint, Waypoint, float)>()
