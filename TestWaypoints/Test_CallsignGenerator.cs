@@ -183,5 +183,26 @@ namespace Tests
          Assert.That(randomNames1, Is.Not.EqualTo(randomNames3));
          Assert.That(randomNames2, Is.Not.EqualTo(randomNames3));
       }
+
+      [Test]
+      public void ToStringShowsUniqueAndRandomGenerations()
+      {
+         CallsignGenerator generator = new CallsignGenerator();
+         generator.GenerateUniqueCallsigns(10);
+         generator.GenerateRandomCallsigns(10);
+         string output = generator.ToString();
+         Assert.That(output, Does.Contain(string.Join(", ", generator.UniqueNamesSorted)));
+         Assert.That(output, Does.Contain(string.Join(", ", generator.RandomNamesSorted)));
+
+         CallsignGenerator unique = new CallsignGenerator();
+         generator.GenerateUniqueCallsigns(10);
+         string outputUnique = generator.ToString();
+         Assert.That(outputUnique, Does.Contain(string.Join(", ", generator.UniqueNamesSorted)));
+
+         CallsignGenerator random = new CallsignGenerator();
+         generator.GenerateRandomCallsigns(10);
+         string outputRandom = generator.ToString();
+         Assert.That(outputRandom, Does.Contain(string.Join(", ", generator.RandomNamesSorted)));
+      }
    }
 }

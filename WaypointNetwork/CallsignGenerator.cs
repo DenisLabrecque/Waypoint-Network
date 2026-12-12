@@ -93,9 +93,12 @@ namespace DGL.Utility
       /// <summary>
       /// Constructor.
       /// </summary>
-      public CallsignGenerator(int seed = 1111)
+      public CallsignGenerator(int? seed = null)
       {
-         _random = new Random(seed);
+         if (seed is null)
+            _random = new Random();
+         else
+            _random = new Random((int)seed);
       }
 
       /// <summary>
@@ -103,14 +106,17 @@ namespace DGL.Utility
       /// </summary>
       /// <param name="minLetters">Minimum letters a callsign should have</param>
       /// <param name="maxLetters">Maximum letters a callsign should have</param>
-      public CallsignGenerator(int minLetters, int maxLetters, int seed = 1111)
+      public CallsignGenerator(int minLetters, int maxLetters, int? seed = null)
       {
          if (minLetters > maxLetters)
             throw new ArgumentOutOfRangeException("Minimum letters should be less than maximum letters");
          else if (minLetters <= 0 || maxLetters <= 0)
             throw new ArgumentOutOfRangeException("Values should be greater than zero");
 
-         _random = new Random(seed);
+         if (seed is null)
+            _random = new Random();
+         else
+            _random = new Random((int)seed);
          MinLetters = minLetters;
          MaxLetters = maxLetters;
       }
@@ -287,6 +293,7 @@ namespace DGL.Utility
       {
          StringBuilder builder = new StringBuilder();
          builder.AppendJoin(", ", RandomNamesSorted);
+         builder.AppendJoin(", ", UniqueNamesSorted);
          return builder.ToString();
       }
    }
