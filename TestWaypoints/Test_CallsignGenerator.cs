@@ -103,5 +103,35 @@ namespace Tests
          foreach (var callsign in generator.UniqueNames)
             Assert.That(callsign.Length, Is.InRange(min, max));
       }
+      
+      [Test]
+      public void RandomAndUniquePoolsDontPollute()
+      {
+         CallsignGenerator generatorUnique = new CallsignGenerator();
+         generatorUnique.GenerateUniqueCallsigns(10);
+         Assert.That(generatorUnique.UniqueNames.Count, Is.EqualTo(10));
+         Assert.That(generatorUnique.RandomNames.Count, Is.EqualTo(0));
+
+         CallsignGenerator generatorRandom = new CallsignGenerator();
+         generatorRandom.GenerateRandomCallsigns(10);
+         Assert.That(generatorRandom.RandomNames.Count, Is.EqualTo(10));
+         Assert.That(generatorRandom.UniqueNames.Count, Is.EqualTo(0));
+      }
+
+      [Test]
+      public void ConsultingTheNextCallsignDoesNotPolluteTheUniquePool()
+      {
+         CallsignGenerator generator = new CallsignGenerator();
+         string nextCallsign = generator.NextUnique();
+         Assert.That(generator.UniqueNames.Count, Is.EqualTo(0));
+      }
+
+      [Test]
+      public void ConsultingTheNextCallsignDoesNotPolluteTheRandomPool()
+      {
+         CallsignGenerator generator = new CallsignGenerator();
+         string nextCallsign = generator.NextRandom();
+         Assert.That(generator.RandomNames.Count, Is.EqualTo(0));
+      }
    }
 }
