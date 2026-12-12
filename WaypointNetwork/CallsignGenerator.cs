@@ -150,13 +150,26 @@ namespace DGL.Utility
       /// </summary>
       /// <param name="firstLetter">Optional letter the callsign should start with</param>
       /// <returns>The generated callsign.</returns>
-      public string NextRandom(char? firstLetter = null) {
+      public string NextRandom(char? firstLetter = null)
+      {
          int characters = _random.Next(MinLetters, MaxLetters + 1);
+
+         // Short-circuit logic for length of 1, which is just a random letter.
+         if (characters == 1)
+         {
+            if (firstLetter != null)
+               return firstLetter.ToString();
+
+            char letter = (char)('A' + _random.Next(26));
+            return letter.ToString();
+         }
+
+         // Build a string that alternates between consonants and vowels, starting with either a consonant or vowel.
          StringBuilder builder = new StringBuilder();
          bool nextIsVowel = false;
          char previousConsonant;
 
-         if(firstLetter != null)
+         if (firstLetter != null)
          {
             builder.Append(firstLetter);
             characters--;
