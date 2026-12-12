@@ -79,12 +79,29 @@ namespace Tests
       }
 
       [Test]
-      public void CanGenerateAVeryLongCallsign()
+      public void CanGenerateAVeryLongCallsign100X()
       {
          CallsignGenerator generator = new CallsignGenerator(100, 100);
          generator.GenerateUniqueCallsigns(10);
          foreach (var callsign in generator.UniqueNames)
             Assert.That(callsign.Length, Is.InRange(100, 100));
+      }
+
+      /// <summary>
+      /// Really this is a regression test to ensure that the collection holding the unique callsigns remains unique.
+      /// </summary>
+      /// <param name="min">Minimum letters</param>
+      /// <param name="max">Maximum letters</param>
+      [Test]
+      [TestCase(1, 1)]
+      [TestCase(1, 5)]
+      [TestCase(5, 5)]
+      public void CanGenerateUniqueCallsignsInDifferentLengths(int min, int max)
+      {
+         CallsignGenerator generator = new CallsignGenerator(min, max);
+         Assert.That(generator.UniqueNames, Is.Unique);
+         foreach (var callsign in generator.UniqueNames)
+            Assert.That(callsign.Length, Is.InRange(min, max));
       }
    }
 }
