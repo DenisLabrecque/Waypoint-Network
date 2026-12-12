@@ -10,105 +10,103 @@ namespace WaypointNetwork
    {
       static void Main(string[] args)
       {
-         CallsignGenerator generator = new CallsignGenerator(1, 1);
-         generator.GenerateRandomCallsigns(10);
-         generator.GenerateUniqueCallsigns(10);
-         Console.WriteLine("Random: " + string.Join(", ", generator.RandomNames));
-         Console.WriteLine("Unique: " + string.Join(", ", generator.UniqueNames));
-
-         Waypoint a = new Waypoint(generator, 'A');
-         Waypoint b = new Waypoint(generator, 'B');
-         Waypoint c = new Waypoint(generator, 'C');
-         Waypoint d = new Waypoint(generator, 'D');
-         Waypoint e = new Waypoint(generator, 'E');
-         Waypoint f = new Waypoint(generator, 'F');
-         Waypoint g = new Waypoint(generator, 'G');
-
-
-         List<(Waypoint, Waypoint, float)> list = new List<(Waypoint, Waypoint, float)>()
+         #region How to Create a Basic Network
+         Console.WriteLine("CREATING A BASIC NETWORK");
          {
-            (a, b, 30.0f),
-            (b, c, 20f),
-            (a, c, 25.5f)
-         };
-         Network network = new Network(list);
-         Console.WriteLine(network.ToString());
+            // Create the individual waypoints
+            Waypoint a = new Waypoint("A");
+            Waypoint b = new Waypoint("B");
+            Waypoint c = new Waypoint("C");
 
-         Console.WriteLine();
-         Console.WriteLine("Find the shortest connections from " + a + " to " + c + ":");
-         List<Connection> connections = network.ShortestConnections(a, c);
-         foreach (Connection connection in connections)
-         {
-            Console.WriteLine("  Connection: " + connection.ToString());
-         }
-
-         List<Waypoint> names = new List<Waypoint>();
-         for (int i = 0; i < names.Count; i++)
-            names[i] = new Waypoint();
-         names.Sort();
-         foreach (var name in names)
-            Console.WriteLine(name);
-
-         CallsignGenerator generator2 = new CallsignGenerator(3, 5);
-
-         // Using a seed, always come up with the same random generation in the same order!
-         CallsignGenerator g1 = new CallsignGenerator(2323);
-         CallsignGenerator g2 = new CallsignGenerator(2323);
-         g1.GenerateUniqueCallsigns(100);
-         g2.GenerateUniqueCallsigns(100);
-         var namesG1 = g1.UniqueNames.ToArray();
-         var namesG2 = g2.UniqueNames.ToArray();
-         for (int i = 0; i < 100; i++)
-         {
-            Debug.Assert(namesG1[i] == namesG2[i]);
-         }
-
-         // 3 letters: 1900
-         generator2.GenerateUniqueCallsigns(700);
-         var collisionCount = 0;
-         var counter = 1;
-         foreach (var name in generator2.UniqueNamesSorted)
-         {
-            if (generator2.UniqueNames.Count(n => n == name) >= 2)
+            // Assign the connection distances between waypoints
+            List<(Waypoint, Waypoint, float)> connections = new List<(Waypoint, Waypoint, float)>()
             {
-               Console.WriteLine($"{name}**");
-               collisionCount++;
+               (a, b, 1),
+               (b, c, 1)
+            };
+
+            // Create the network that can calculate the paths between connections
+            Network network = new Network(connections);
+            Console.WriteLine(network.ToString());
+
+            // Find the shortest path from A to C
+            var path = network.ShortestConnections(a, c);
+            Console.WriteLine($"Shortest path from A to C distance: {path.Sum(c => c.Distance)}");
+            foreach (var connection in path)
+               Console.WriteLine($"Connection: {connection}");
+
+            var waypoints = network.ShortestWaypoints(a, c);
+            Console.WriteLine("Waypoints:");
+            foreach (var waypoint in waypoints)
+               Console.WriteLine($"Waypoint: {waypoint}");
+         }
+         #endregion
+
+         #region Adding in Callsigns
+         Console.WriteLine("\nUSING THE CALLSIGN GENERATOR ALONE\n");
+         {
+            CallsignGenerator callsignsList = new CallsignGenerator(1111); // Seeded for repeatable results
+            callsignsList.GenerateUniqueCallsigns(50);
+            int number = 1;
+            foreach (var callsign in callsignsList.UniqueNamesSorted)
+            {
+               Console.WriteLine($"{number:D2} {callsign}");
+               number++;
             }
-            else
-               Console.WriteLine($"{counter} {name}");
-            counter++;
          }
-         Console.WriteLine($"Collisions: {collisionCount / 2}");
+         #endregion
 
-         // Create a network with random nodes that are disconnected and go to nowhere, just a distraction. Ensure that the
-         // pathfinder can appropriately connect through the ladder to the actual last connection.
-         Waypoint a1 = new Waypoint("A1");
-         Waypoint aa = new Waypoint("AA");
-         Waypoint b1 = new Waypoint("B1");
-         Waypoint bb = new Waypoint("BB");
-         Waypoint cc = new Waypoint("CC");
-         Waypoint c1 = new Waypoint("C1");
-         Waypoint d1 = new Waypoint("D1");
-         list = new List<(Waypoint, Waypoint, float)>()
+         #region Creating a Network with Callsigns and Multiple Paths
+         Console.WriteLine("\nCREATING A NETWORK WITH CALLSIGNS AND MULTIPLE PATHS");
          {
-            (a1, aa, 30.0f),
-            (a1, b1, 20),
-            (b1, bb, 20f),
-            (b1, c1, 20f),
-            (c1, cc, 2),
-            (c1, d1, 20)
-         };
-         network = new Network(list);
-         Console.WriteLine(network.ToString());
-         // Expected output: a1 => b1 => c1 => d1
+            CallsignGenerator generator = new CallsignGenerator(1111);
+            Waypoint start = new Waypoint("START");
+            Waypoint a1 = new Waypoint(generator, 'A');
+            Waypoint a2 = new Waypoint(generator, 'A');
+            Waypoint a3 = new Waypoint(generator, 'A');
+            Waypoint b1 = new Waypoint(generator, 'B');
+            Waypoint b2 = new Waypoint(generator, 'B');
+            Waypoint b3 = new Waypoint(generator, 'B');
+            Waypoint c1 = new Waypoint(generator, 'C');
+            Waypoint c2 = new Waypoint(generator, 'C');
+            Waypoint d1 = new Waypoint(generator, 'D');
+            Waypoint end = new Waypoint("END");
 
-         Console.WriteLine();
-         Console.WriteLine("Find the shortest connections from " + a1 + " to " + d1 + ":");
-         connections = network.ShortestConnections(a1, d1);
-         foreach (Connection connection in connections)
-         {
-            Console.WriteLine("  Connection: " + connection.ToString());
+            List<(Waypoint, Waypoint, float)> connections = new List<(Waypoint, Waypoint, float)>()
+            {
+               // START => A1 => A2 => A3 => END
+               (start, a1, 1.1f),
+               (a1, a2, 1.1f),
+               (a2, a3, 1.1f),
+               (a3, end, 1.1f),
+               // START => B1 => B2 => B3 => END
+               (start, b1, 1),
+               (b1, b2, 1),
+               (b2, b3, 1),
+               (b3, end, 1),
+               // START => C1 => C2 => END
+               (start, c1, 3),
+               (c1, c2, 3),
+               (c2, end, 3),
+               // START => D1 => END
+               (start, d1, 4.1f),
+               (d1, end, 4.1f)
+            };
+            Network network = new Network(connections);
+            Console.WriteLine(network.ToString());
+
+            // The shortest path should be through the B's
+            Console.WriteLine("\nShortest path waypoints from START to END:");
+            var shortestWaypoints = network.ShortestWaypoints(start, end);
+            foreach (var waypoint in shortestWaypoints)
+               Console.WriteLine($"Waypoint: {waypoint}");
+
+            Console.WriteLine("\nShortest path connections from START to END:");
+            var shortestConnections = network.ShortestConnections(start, end);
+            foreach (var connection in shortestConnections)
+               Console.WriteLine($"Connection: {connection}");
          }
+         #endregion
       }
    }
 }

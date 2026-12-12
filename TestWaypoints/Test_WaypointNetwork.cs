@@ -143,7 +143,7 @@ namespace Tests
       }
 
       /// <summary>
-      /// One path, the A's, is longer than the others, the B's, C's, and D's.
+      /// One path, the B's, is shorter than the others.
       /// </summary>
       [Test]
       public void NetworkShortestPath_ChoosesTheShortestOfTwoPaths()
@@ -179,6 +179,7 @@ namespace Tests
             (c2, end, 3),
             // START => D1 => END
             (start, d1, 4.1f),
+            (d1, end, 4.1f)
          };
          Network network = new Network(connections);
          var shortestWaypoints = network.ShortestWaypoints(start, end);
