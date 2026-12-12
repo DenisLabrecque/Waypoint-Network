@@ -40,7 +40,7 @@ namespace Tests
       public void CanGenerate26CallsignsWith1xLength()
       {
          CallsignGenerator generator = new CallsignGenerator(1, 1);
-         var values = generator.UniqueNamesSorted;
+         generator.GenerateUniqueCallsigns(26);
          Assert.That(generator.UniqueNames.Count, Is.EqualTo(26));
       }
 
@@ -76,6 +76,15 @@ namespace Tests
          CallsignGenerator generator = new CallsignGenerator(3, 5);
          generator.AddNextRandom(letter);
          generator.RandomNames[0].StartsWith(letter.ToString());
+      }
+
+      [Test]
+      public void CanGenerateAVeryLongCallsign()
+      {
+         CallsignGenerator generator = new CallsignGenerator(100, 100);
+         generator.GenerateUniqueCallsigns(10);
+         foreach (var callsign in generator.UniqueNames)
+            Assert.That(callsign.Length, Is.InRange(100, 100));
       }
    }
 }
