@@ -133,5 +133,55 @@ namespace Tests
          string nextCallsign = generator.NextRandom();
          Assert.That(generator.RandomNames.Count, Is.EqualTo(0));
       }
+
+      [Test]
+      [TestCase(1)]
+      [TestCase(100)]
+      [TestCase(12345)]
+      public void CanGenerateUniqueCallsignsWithSeed(int seed)
+      {
+         CallsignGenerator generator1 = new CallsignGenerator(seed);
+         generator1.GenerateUniqueCallsigns(10);
+         var uniqueNames1 = generator1.UniqueNames.ToArray();
+         
+         CallsignGenerator generator2 = new CallsignGenerator(seed);
+         generator2.GenerateUniqueCallsigns(10);
+         var uniqueNames2 = generator2.UniqueNames.ToArray();
+
+         CallsignGenerator generator3 = new CallsignGenerator(seed + 1);
+         generator3.GenerateUniqueCallsigns(10);
+         var uniqueNames3 = generator3.UniqueNames.ToArray();
+
+         // Results of the same seed are always the same
+         Assert.That(uniqueNames1, Is.EqualTo(uniqueNames2));
+         // Results of different seeds are always different
+         Assert.That(uniqueNames1, Is.Not.EqualTo(uniqueNames3));
+         Assert.That(uniqueNames2, Is.Not.EqualTo(uniqueNames3));
+      }
+
+      [Test]
+      [TestCase(1)]
+      [TestCase(100)]
+      [TestCase(12345)]
+      public void CanGenerateRandomCallsignsWithSeed(int seed)
+      {
+         CallsignGenerator generator1 = new CallsignGenerator(seed);
+         generator1.GenerateRandomCallsigns(10);
+         var randomNames1 = generator1.RandomNames.ToArray();
+         
+         CallsignGenerator generator2 = new CallsignGenerator(seed);
+         generator2.GenerateRandomCallsigns(10);
+         var randomNames2 = generator2.RandomNames.ToArray();
+
+         CallsignGenerator generator3 = new CallsignGenerator(seed + 1);
+         generator3.GenerateRandomCallsigns(10);
+         var randomNames3 = generator3.RandomNames.ToArray();
+
+         // Results of the same seed are always the same
+         Assert.That(randomNames1, Is.EqualTo(randomNames2));
+         // Results of different seeds are always different
+         Assert.That(randomNames1, Is.Not.EqualTo(randomNames3));
+         Assert.That(randomNames2, Is.Not.EqualTo(randomNames3));
+      }
    }
 }
